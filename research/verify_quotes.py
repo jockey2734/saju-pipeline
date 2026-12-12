@@ -7,7 +7,7 @@ import glob, os, re, sys, unicodedata
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-RAW = r"C:\Users\User\Desktop\사주\research\raw"
+RAW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw")
 
 WS = re.compile(r"\s+")
 

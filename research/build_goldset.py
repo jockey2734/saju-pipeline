@@ -2,8 +2,8 @@
 import glob, json, os, re, sys
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-RAW = r"C:\Users\User\Desktop\사주\research\raw"
-OUT = r"C:\Users\User\Desktop\사주\research\eval\goldset.json"
+RAW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "eval", "goldset.json")
 
 # topic -> [ {doc, section, kw, anchor, n} ]
 TARGETS = {
@@ -189,7 +189,7 @@ if __name__ == "__main__":
                 print(f"  !! {topic} / {t['doc']} {t.get('section','')}: 후보 0")
                 continue
             made = 0
-            want = t["n"]
+            want = max(1, t["n"] * int(os.environ.get("GOLDSET_SCALE", "1")))
             for base, sec, txt in paras:
                 if made >= want:
                     break
@@ -214,5 +214,5 @@ if __name__ == "__main__":
                 n += 1
                 made += 1
 
-        json.dump(items, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        print(f"생성 {len(items)}문항 | quote {sum(len(x['expected']) for x in items)}개 -> {OUT}")
+    json.dump(items, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"생성 {len(items)}문항 | quote {sum(len(x['expected']) for x in items)}개 -> {OUT}")
