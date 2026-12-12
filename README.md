@@ -32,6 +32,7 @@ run_eval →           모델별 추출 결과 채점
 | `research/build_chunks.py` | 주제별 후보 문단 추출 |
 | `research/shortlist.py` | 후보 검토용 숏리스트 |
 | `research/build_goldset.py` | 골드셋 생성 (섹션 지정 → 문장 추출) |
+| `research/chart.py` | 원국 입력 → 십신·오행·삼합 계산, B축 타깃 생성 |
 | `research/verify_quotes.py` | quote가 원문에 존재하는지 검증 |
 | `research/eval/goldset_spec.md` | 설계 문서 — 두 축, 채점 기준 |
 | `research/prompts/A_extract.md` | 추출 프롬프트 |
@@ -68,9 +69,9 @@ run_eval →           모델별 추출 결과 채점
 
 `research/eval/goldset.json`
 
-- **104문항 / 155 quote**
-- A축(주제 균등) 81문항 — 일간본성·조후·억부·격국·용신·식상·재성·관성·인성·육친·형충합·통변·일주시주·대운·비겁·오행장부
-- B축(특정 원국 직결) 23문항 — 일간·월지·일주·시주·오행 조합별. 샘플 원국 기준이며 `build_goldset.py`의 `TARGETS`로 교체 가능
+- **113문항 / 160 quote**
+- A축(주제 균등) 87문항 — 일간본성·조후·억부·격국·용신·식상·재성·관성·인성·육친·형충합·통변·일주시주·대운·비겁·오행장부
+- B축(특정 원국 직결) 26문항 — 일간·월지·일주·시주·오행 조합별. 샘플 원국 기준이며 `build_goldset.py`의 `TARGETS`로 교체 가능
 - 긴 청크 세트 10문항 (`goldset_long.json`, 평균 2,077자)
 
 각 문항은 `chunk`(원문), `expected`(기대 quote), `must_not`(원문에 없는 개념)을 가진다.

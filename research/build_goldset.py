@@ -179,6 +179,36 @@ for tgt_list in TARGETS.values():
     for t in tgt_list:
         pool.setdefault(t["doc"], load(t["doc"]))
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _apply_chart(path=None):
+    """원국에서 B축 타깃을 만든다. --chart <json> 또는 data/saju.json."""
+    try:
+        import chart as _c
+    except ImportError:
+        return None
+    if "--chart" in sys.argv:
+        path = sys.argv[sys.argv.index("--chart") + 1]
+    path = path or os.path.join(HERE, "..", "data", "saju.json")
+    try:
+        p = _c.load(path=path)
+    except SystemExit:
+        return None
+    for k in [k for k in list(TARGETS) if k.startswith("B")]:
+        TARGETS.pop(k, None)
+        STRICT.pop(k, None)
+        MUST_NOT.pop(k, None)
+    for t in _c.b_targets(p):
+        key = t.pop("key")
+        TARGETS[key] = [t]
+        STRICT[key] = t.get("strict", [])
+        MUST_NOT[key] = ["纳音", "空亡"]
+    return p
+
+
+_APPLIED = _apply_chart()
+
 if __name__ == "__main__":
     items, n = [], 1
     for topic, tgts in TARGETS.items():
@@ -188,8 +218,8 @@ if __name__ == "__main__":
                 paras = [x for x in paras if t["section"] in x[1]]
             if t.get("anchor"):
                 paras = [x for x in paras if t["anchor"] in x[2]]
-            else:
-                paras = [x for x in paras if any(k in x[2] for k in t.get("kw", [""]))]
+            elif t.get("kw"):
+                paras = [x for x in paras if any(k in x[2] for k in t["kw"])]
             if not paras:
                 print(f"  !! {topic} / {t['doc']} {t.get('section','')}: 후보 0")
                 continue
