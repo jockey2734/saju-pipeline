@@ -32,7 +32,8 @@ run_eval →           모델별 추출 결과 채점
 | `research/build_chunks.py` | 주제별 후보 문단 추출 |
 | `research/shortlist.py` | 후보 검토용 숏리스트 |
 | `research/build_goldset.py` | 골드셋 생성 (섹션 지정 → 문장 추출) |
-| `research/chart.py` | 원국 입력 → 십신·오행·삼합 계산, B축 타깃 생성 |
+| `research/saju_calc.py` | 생년월일시 → 사주팔자·대운. 절기는 태양황경으로 계산 |
+| `research/chart.py` | 원국 → 십신·오행·삼합 계산, B축 타깃 생성 (`--birth`로 직접 계산 가능) |
 | `research/verify_quotes.py` | quote가 원문에 존재하는지 검증 |
 | `research/eval/goldset_spec.md` | 설계 문서 — 두 축, 채점 기준 |
 | `research/prompts/A_extract.md` | 추출 프롬프트 |

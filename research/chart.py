@@ -146,12 +146,32 @@ def main():
     ap.add_argument("--chart")
     ap.add_argument("--year"); ap.add_argument("--month")
     ap.add_argument("--day"); ap.add_argument("--hour")
+    ap.add_argument("--birth", help='"YYYY-MM-DD HH:MM"')
+    ap.add_argument("--male", type=int, default=1)
     args = ap.parse_args()
-    if all((args.year, args.month, args.day, args.hour)):
+
+    if args.birth:
+        import datetime as _dt
+        import saju_calc
+        d, t = args.birth.split()
+        y, mo, dd = map(int, d.split("-"))
+        hh, mi = map(int, t.split(":"))
+        born = _dt.datetime(y, mo, dd, hh, mi)
+        p = saju_calc.four_pillars(born)
+        dw = saju_calc.daewun(born, p, bool(args.male))
+        print("생시:", born)
+        print("사주:", " ".join(f"{p[k][0]}{p[k][1]}" for k in ("년", "월", "일", "시")))
+        print("대운:", "순행" if dw["forward"] else "역행",
+              f'{dw["start_months"]:.2f}개월', " ".join(dw["list"][:6]))
+        print()
+    if args.birth:
+        pass
+    elif all((args.year, args.month, args.day, args.hour)):
         p = {k: (v[0], v[1]) for k, v in
              (("년", args.year), ("월", args.month), ("일", args.day), ("시", args.hour))}
     else:
-        p = load(path=args.chart)
+        if not args.birth:
+            p = load(path=args.chart)
     a = analyse(p)
     print("원국:", " ".join(f"{p[k][0]}{p[k][1]}" for k in ("년", "월", "일", "시")))
     print("일간:", a["dm"], a["dm_elem"], "| 오행:", a["counts"], "| 삼합:", a["sanhe"])

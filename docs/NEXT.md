@@ -16,7 +16,15 @@
 
 ## 남은 것
 
-### A. 다중 원국 지원
+### A. ~~다중 원국 지원~~ — ✅ 완료
+
+`research/chart.py` + `research/saju_calc.py`. 생시에서 원국·대운을 계산하고,
+그 원국으로 B축 타깃을 만든다. `build_goldset.py --chart <json>`.
+
+**검증**: `python research/saju_calc.py --date 2001-01-05 --time 11:05`
+→ 庚辰 戊子 戊辰 丁巳 / 순행 0.79개월 (만세력 일치)
+
+### A-0. (구) 다중 원국 지원
 
 `build_goldset.py`의 `TARGETS`가 특정 원국 기준으로 고정돼 있다.
 원국을 인자로 받아 B축을 동적 생성하도록 바꾼다.
