@@ -90,6 +90,9 @@ run_eval →           모델별 추출 결과 채점
 ## 실행
 
 ```bash
+# 0. 계산 엔진 회귀 테스트 (GPU 불필요)
+python tests/test_saju_calc.py
+
 # 1. 원전 수집 (research/raw/)
 python research/fetch_v3.py
 
