@@ -1,7 +1,7 @@
 # 사주 파이프라인 — 인수 문서
 
 다정AI에 사주 기능을 붙일 때 필요한 것만 적었다.
-저장소: `github.com/jockey2734/saju-pipeline` (private) · 커밋 `f9bd260` 기준
+저장소: `github.com/jockey2734/saju-pipeline` (public) · 2026-12-12 기준
 
 ---
 
@@ -39,6 +39,9 @@ out = interpret(rep, provider="deepseek", api_key=KEY)
 **둘 중 하나:**
 
 ```bash
+# 0) clone (public)
+git clone https://github.com/jockey2734/saju-pipeline
+
 # A) 원본 저장소에서 복사 (가장 간단)
 cp -r <사주 저장소>/research/raw ./research/raw
 
