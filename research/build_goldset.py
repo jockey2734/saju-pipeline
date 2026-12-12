@@ -123,7 +123,7 @@ TERMS = ["戊土","丙火","丁火","庚金","甲木","乙木","壬水","癸水"
 
 # 기대 quote가 반드시 포함해야 하는 핵심어 (주제 오라벨 방지)
 STRICT = {
-    "A1_일간본성": ["戊土", "戊", "土"],
+    "A1_일간본성": ["戊土"],
     "A2_조후":     ["寒", "暖", "调候", "調候", "丙", "冬", "冰"],
     "A3_억부":     ["旺", "衰", "强", "強", "弱"],
     "A4_격국":     ["格"],
@@ -221,6 +221,30 @@ if __name__ == "__main__":
                               "must_not": MUST_NOT.get(topic, [])})
                 n += 1
                 made += 1
+
+    # 중복 제거: 같은 (chunk, quote)가 다른 주제 라벨로 두 번 들어가는 것을 막는다
+    seen = set()
+    keep_flag = [False] * len(items)
+    # B축(원국 직결)이 우선권을 갖는다. A축이 같은 문장을 먼저 먹지 않도록.
+    order = sorted(range(len(items)), key=lambda i: 0 if items[i]["axis"] == "B" else 1)
+    for idx in order:
+        it = items[idx]
+        keep = [e for e in it["expected"] if (it["chunk"], e["quote"]) not in seen]
+        for e in keep:
+            seen.add((it["chunk"], e["quote"]))
+        it["expected"] = keep
+        keep_flag[idx] = bool(keep)
+    deduped = [it for it, f in zip(items, keep_flag) if f]
+    ca = cb = 0
+    for it in deduped:
+        if it["axis"] == "A":
+            ca += 1; it["id"] = f"A{ca:02d}"
+        else:
+            cb += 1; it["id"] = f"B{cb:02d}"
+    removed = len(items) - len(deduped)
+    items = deduped
+    if removed:
+        print(f"  중복 제거: {removed}문항")
 
     json.dump(items, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"생성 {len(items)}문항 | quote {sum(len(x['expected']) for x in items)}개 -> {OUT}")
