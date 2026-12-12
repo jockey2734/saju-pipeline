@@ -1,11 +1,11 @@
 """위키문헌 원전 수집 v3 — 정확한 페이지 + 429 백오프."""
-import json, os, sys, time, urllib.parse, urllib.request
+import json, os, re, sys, time, urllib.parse, urllib.request
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 API = "https://zh.wikisource.org/w/api.php"
-OUT = r"C:\Users\User\Desktop\사주\research\raw"
-LOG = r"C:\Users\User\Desktop\사주\research\fetch.log"
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw")
+LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fetch.log")
 os.makedirs(OUT, exist_ok=True)
 UA = {"User-Agent": "saju-study/1.0 (personal research; contact: local)"}
 
@@ -15,6 +15,9 @@ for n in ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", 
 for n in range(1, 13):
     TITLES.append(f"三命通會 (四庫全書本)/卷{n}")
 TITLES += ["淵海子平", "子平眞詮", "滴天髓", "滴天髓闡微", "欄江網"]
+# 全覽은 하위 문서를 transclusion 하므로 extracts API가 0자를 돌려준다.
+# action=parse 로 렌더링해야 卷1~12 전체가 나온다.
+PARSE_ONLY = ["三命通會 (四庫全書本)/全覽"]
 
 
 def log(msg):
@@ -47,7 +50,18 @@ def extract(title):
     d = get({"action": "query", "prop": "extracts", "explaintext": 1,
              "titles": title, "redirects": 1})
     for _, p in d.get("query", {}).get("pages", {}).items():
-        return p.get("title"), p.get("extract", "")
+        text = p.get("extract", "")
+        if text:
+            return p.get("title"), text
+    # transclusion 페이지(全覽)는 렌더링해야 본문이 나온다
+    d = get({"action": "parse", "page": title, "prop": "text",
+             "disableeditsection": 1, "redirects": 1})
+    if "parse" in d:
+        h = d["parse"]["text"]["*"]
+        h = re.sub(r"<script.*?</script>", "", h, flags=re.S)
+        h = re.sub(r"<[^>]+>", "\n", h)
+        h = re.sub(r"\n{2,}", "\n", h).strip()
+        return d["parse"].get("title", title), h
     return title, ""
 
 
