@@ -143,3 +143,24 @@ python research/fetch_v3.py
 | 골드셋 | **113문항 / 155 quote**, 중복 0, 원문 불일치 0 |
 | 평가 | precision 0.923 · recall 0.969 (macro) / 0.868 · 0.963 (micro), **환각 0** |
 | 계산 검증 | 만세력 일치, 절기 오차 1분 이내, 1949-10-01=甲子日 교차 확인 |
+
+---
+
+## 11. 실행 환경
+
+| 항목 | 값 |
+|---|---|
+| 개발·검증 환경 | **Python 3.10.8** (Windows) |
+| UNHA 서버 | **Python 3.14.4** — 미검증 |
+| 외부 의존성 | **없음** (표준 라이브러리만) |
+
+stdlib만 쓰므로 3.14에서도 돌 것으로 보지만, **검증된 건 3.10이다.**
+서버에 붙이기 전에 아래로 먼저 확인할 것:
+
+```bash
+git clone https://github.com/jockey2734/saju-pipeline && cd saju-pipeline
+python3 tests/test_saju_calc.py     # 계산 엔진 9개 항목
+```
+
+이 테스트는 GPU·네트워크가 필요 없다. 전부 통과하면 계산 부분은 안전하다.
+`interpret()`는 HTTP만 쓰므로 파이썬 버전 영향이 거의 없다.
