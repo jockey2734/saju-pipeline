@@ -1,0 +1,22 @@
+# 개인 자료 — 서비스 배포 대상 아님
+/CLAUDE.md
+/[0-9][0-9]_*.md
+/data/
+/docs/evidence.md
+/docs/interpretation.md
+/docs/claim_check.md
+/docs/shensha.md
+/docs/schools.md
+/docs/verification.md
+
+# 재수집 가능한 원문 / 중간 산출물
+/research/raw/
+/research/chunks/
+/research/*.log
+/scripts/*.log
+
+# 일반
+__pycache__/
+*.pyc
+.venv/
+.env

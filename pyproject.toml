@@ -1,0 +1,10 @@
+[project]
+name = "saju-research"
+version = "0.1.0"
+description = "명리 원전 수집 · 골드셋 생성 · 로컬 LLM 추출 평가"
+requires-python = ">=3.10,<3.12"
+dependencies = []
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
