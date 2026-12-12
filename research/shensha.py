@@ -79,94 +79,99 @@ def sanhe_key(b):
     return None
 
 
-rows = []
+def compute(PILLARS, DAY_MASTER, verbose=False):
+    """rows 계산. PILLARS/DAY_MASTER는 인자로 받는다."""
+    rows = []
 
 
-def add(name, kind, table_val, hits, note=""):
-    rows.append((name, kind, table_val, "·".join(hits) if hits else "—", note))
+    def add(name, kind, table_val, hits, note=""):
+        rows.append((name, kind, table_val, "·".join(hits) if hits else "—", note))
 
 
-# 일간 기준
-for name, tbl, kind, note in [
-    ("天乙貴人", TIANYI, "吉", "최고의 길신"),
-    ("太極貴人", TAIJI, "吉", "학문·귀인"),
-    ("文昌", WENCHANG, "吉", "문서·시험"),
-    ("祿(建祿)", LU, "吉", "자립·봉록"),
-    ("羊刃", YANGREN, "凶", "강한 추진력/과강"),
-    ("紅艷", HONGYAN, "凶", "이성 접근. 歌訣 기준 戊→辰"),
-]:
-    t = tbl[DAY_MASTER]
-    add(name, kind, t, find(t), note)
+    # 일간 기준
+    for name, tbl, kind, note in [
+        ("天乙貴人", TIANYI, "吉", "최고의 길신"),
+        ("太極貴人", TAIJI, "吉", "학문·귀인"),
+        ("文昌", WENCHANG, "吉", "문서·시험"),
+        ("祿(建祿)", LU, "吉", "자립·봉록"),
+        ("羊刃", YANGREN, "凶", "강한 추진력/과강"),
+        ("紅艷", HONGYAN, "凶", "이성 접근. 歌訣 기준 戊→辰"),
+    ]:
+        t = tbl[DAY_MASTER]
+        add(name, kind, t, find(t), note)
 
-# 년지 삼합
-k = sanhe_key(PILLARS["년"][1])
-for n in ("桃花", "驛馬", "華蓋", "將星"):
-    t = SANHE[k][n]
-    kind = "凶" if n == "桃花" else "吉"
-    add(n, kind, t, find(t), f"년지 {PILLARS['년'][1]} → {k}국")
+    # 년지 삼합
+    k = sanhe_key(PILLARS["년"][1])
+    for n in ("桃花", "驛馬", "華蓋", "將星"):
+        t = SANHE[k][n]
+        kind = "凶" if n == "桃花" else "吉"
+        add(n, kind, t, find(t), f"년지 {PILLARS['년'][1]} → {k}국")
 
-# 고진과숙
-for gk, (gu, gua) in GU_GUA.items():
-    if PILLARS["년"][1] in gk:
-        add("孤辰", "凶", gu, find(gu))
-        add("寡宿", "凶", gua, find(gua))
+    # 고진과숙
+    for gk, (gu, gua) in GU_GUA.items():
+        if PILLARS["년"][1] in gk:
+            add("孤辰", "凶", gu, find(gu))
+            add("寡宿", "凶", gua, find(gua))
 
-# 일주 기준
-day_pillar = PILLARS["일"][0] + PILLARS["일"][1]
-add("魁罡", "凶", "庚辰·庚戌·壬辰·戊戌", [day_pillar] if day_pillar in KUI_GANG else [])
-add("十惡大敗", "凶", "10일주", [day_pillar] if day_pillar in SHI_E else [])
-add("陰差陽錯", "凶", "12일주", [day_pillar] if day_pillar in YIN_YANG_CUO else [])
+    # 일주 기준
+    day_pillar = PILLARS["일"][0] + PILLARS["일"][1]
+    add("魁罡", "凶", "庚辰·庚戌·壬辰·戊戌", [day_pillar] if day_pillar in KUI_GANG else [])
+    add("十惡大敗", "凶", "10일주", [day_pillar] if day_pillar in SHI_E else [])
+    add("陰差陽錯", "凶", "12일주", [day_pillar] if day_pillar in YIN_YANG_CUO else [])
 
-# 월지 기준
-m = PILLARS["월"][1]
-td = TIANDE[m]
-add("天德貴人", "吉", td, find(td))
-yd = YUEDE[sanhe_key(m)]
-add("月德貴人", "吉", yd, [f"{k}간" for k, (s, _) in PILLARS.items() if s == yd])
+    # 월지 기준
+    m = PILLARS["월"][1]
+    td = TIANDE[m]
+    add("天德貴人", "吉", td, find(td))
+    yd = YUEDE[sanhe_key(m)]
+    add("月德貴人", "吉", yd, [f"{k}간" for k, (s, _) in PILLARS.items() if s == yd])
 
-# 지지 조합
-if {"戌", "亥"} <= set(BRANCHES):
-    add("天羅", "凶", "戌亥", ["戌", "亥"])
-if {"辰", "巳"} <= set(BRANCHES):
-    add("地網", "凶", "辰巳", [f"{k}지" for k, (_, b) in PILLARS.items() if b in "辰巳"])
+    # 지지 조합
+    if {"戌", "亥"} <= set(BRANCHES):
+        add("天羅", "凶", "戌亥", ["戌", "亥"])
+    if {"辰", "巳"} <= set(BRANCHES):
+        add("地網", "凶", "辰巳", [f"{k}지" for k, (_, b) in PILLARS.items() if b in "辰巳"])
 
-# --- 추가 (2026-12-12, 외부 표 교차 확인) ---
+    # --- 추가 (2026-12-12, 외부 표 교차 확인) ---
 
-# 白虎大殺: 주류 7간지 (甲辰 乙未 丙戌 丁丑 戊辰 壬戌 癸丑)
-BAIHU = {"甲辰", "乙未", "丙戌", "丁丑", "戊辰", "壬戌", "癸丑"}
-add("白虎大殺", "凶", "7간지", [day_pillar] if day_pillar in BAIHU else [],
-    "주류 7간지 기준. 10간지 설도 있음")
+    # 白虎大殺: 주류 7간지 (甲辰 乙未 丙戌 丁丑 戊辰 壬戌 癸丑)
+    BAIHU = {"甲辰", "乙未", "丙戌", "丁丑", "戊辰", "壬戌", "癸丑"}
+    add("白虎大殺", "凶", "7간지", [day_pillar] if day_pillar in BAIHU else [],
+        "주류 7간지 기준. 10간지 설도 있음")
 
-# 紅鸞 · 天喜 (년지 기준, 紅鸞 逆순)
-HONGLUAN = {"子": "卯", "丑": "寅", "寅": "丑", "卯": "子", "辰": "亥", "巳": "戌",
-            "午": "酉", "未": "申", "申": "未", "酉": "午", "戌": "巳", "亥": "辰"}
-CHONG = {"子": "午", "丑": "未", "寅": "申", "卯": "酉", "辰": "戌", "巳": "亥",
-         "午": "子", "未": "丑", "申": "寅", "酉": "卯", "戌": "辰", "亥": "巳"}
-hl = HONGLUAN[PILLARS["년"][1]]
-add("紅鸞", "吉", hl, find(hl), "년지 기준")
-tx = CHONG[hl]
-add("天喜", "吉", tx, find(tx), "紅鸞의 對沖")
+    # 紅鸞 · 天喜 (년지 기준, 紅鸞 逆순)
+    HONGLUAN = {"子": "卯", "丑": "寅", "寅": "丑", "卯": "子", "辰": "亥", "巳": "戌",
+                "午": "酉", "未": "申", "申": "未", "酉": "午", "戌": "巳", "亥": "辰"}
+    CHONG = {"子": "午", "丑": "未", "寅": "申", "卯": "酉", "辰": "戌", "巳": "亥",
+             "午": "子", "未": "丑", "申": "寅", "酉": "卯", "戌": "辰", "亥": "巳"}
+    hl = HONGLUAN[PILLARS["년"][1]]
+    add("紅鸞", "吉", hl, find(hl), "년지 기준")
+    tx = CHONG[hl]
+    add("天喜", "吉", tx, find(tx), "紅鸞의 對沖")
 
-# 亡神 · 地殺 · 劫煞 (년지 삼합)
-for n, tbl in [("亡神", {"申子辰": "亥", "寅午戌": "巳", "巳酉丑": "申", "亥卯未": "寅"}),
-               ("地殺", {"申子辰": "午", "寅午戌": "子", "巳酉丑": "卯", "亥卯未": "酉"}),
-               ("劫煞", {"申子辰": "巳", "寅午戌": "亥", "巳酉丑": "寅", "亥卯未": "申"})]:
-    t = tbl[k]
-    add(n, "凶", t, find(t), f"년지 {PILLARS['년'][1]} → {k}국")
+    # 亡神 · 地殺 · 劫煞 (년지 삼합)
+    for n, tbl in [("亡神", {"申子辰": "亥", "寅午戌": "巳", "巳酉丑": "申", "亥卯未": "寅"}),
+                   ("地殺", {"申子辰": "午", "寅午戌": "子", "巳酉丑": "卯", "亥卯未": "酉"}),
+                   ("劫煞", {"申子辰": "巳", "寅午戌": "亥", "巳酉丑": "寅", "亥卯未": "申"})]:
+        t = tbl[k]
+        add(n, "凶", t, find(t), f"년지 {PILLARS['년'][1]} → {k}국")
 
-# 自刑 (辰辰 午午 酉酉 亥亥)
-SELF_XING = "辰午酉亥"
-counts = {b: BRANCHES.count(b) for b in set(BRANCHES)}
-self_hits = [f"{b}{b}" for b, c in counts.items() if c >= 2 and b in SELF_XING]
-add("自刑", "凶", "辰午酉亥 중복", self_hits)
+    # 自刑 (辰辰 午午 酉酉 亥亥)
+    SELF_XING = "辰午酉亥"
+    counts = {b: BRANCHES.count(b) for b in set(BRANCHES)}
+    self_hits = [f"{b}{b}" for b, c in counts.items() if c >= 2 and b in SELF_XING]
+    add("自刑", "凶", "辰午酉亥 중복", self_hits)
 
-# 學堂 (土 → 申, 장생 기준) — 유파 다수, 미확정
-add("學堂貴人", "吉", "申(土)", find("申"), "유파별 이설 많음 · 미확정")
+    # 學堂 (土 → 申, 장생 기준) — 유파 다수, 미확정
+    add("學堂貴人", "吉", "申(土)", find("申"), "유파별 이설 많음 · 미확정")
 
-print(f"{'신살':10s} {'구분':4s} {'조견':10s} {'원국 해당':14s} 비고")
-print("-" * 78)
-for r in rows:
-    print(f"{r[0]:10s} {r[1]:4s} {str(r[2]):10s} {r[3]:14s} {r[4]}")
+    if verbose:
+        for r in rows:
+            print(f"{r[0]:10s} {r[1]:4s} {str(r[2]):10s} {r[3]:14s} {r[4]}")
+    return rows
 
-print()
-print("해당 신살:", sum(1 for r in rows if r[3] != "—"), "/", len(rows))
+
+if __name__ == "__main__":
+    _rows = compute(PILLARS, DAY_MASTER, verbose=True)
+    print()
+    print("해당 신살:", sum(1 for r in _rows if r[3] != "—"), "/", len(_rows))
