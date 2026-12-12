@@ -88,6 +88,16 @@ run_eval →           모델별 추출 결과 채점
 | 스키마 준수 | 100% |
 | 유파 오염 | 0 |
 
+## 다른 서비스에 붙이기
+
+함수 두 개면 된다. `docs/INTEGRATION.md` 참조.
+
+```python
+from api import analyze, interpret
+rep = analyze(birth, male=True)
+out = interpret(rep, provider="deepseek", api_key=KEY)
+```
+
 ## 실행
 
 ```bash

@@ -101,6 +101,19 @@ def validate(obj, ev):
     return issues
 
 
+def generate(report, base, model, api_key="", max_tokens=6000, limit=24):
+    """보고서 dict → 해석 dict. 서비스에서 직접 호출하는 진입점."""
+    head, lines, ev = build_prompt(report, limit)
+    user = head + "\n\n【证据】\n" + "\n".join(lines)
+    out, diag = chat(base, model, [{"role": "system", "content": SYSTEM},
+                                   {"role": "user", "content": user}],
+                     api_key, max_tokens)
+    if not out.strip():
+        raise RuntimeError(f"빈 응답: {diag}")
+    obj = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", out.strip()))
+    return {"output": obj, "issues": validate(obj, ev), "evidence_used": len(ev)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", required=True, help="report.py가 만든 JSON")
@@ -130,22 +143,14 @@ def main():
         return
 
     mt = a.max_tokens or (6000 if a.provider == "deepseek" else 1200)
-    out, diag = chat(base, model, [{"role": "system", "content": SYSTEM},
-                                   {"role": "user", "content": user}],
-                     api_key, mt)
-    if not out.strip():
-        print("빈 응답. 진단:", diag)
-        print("→ 추론형 모델이면 --max-tokens를 올리거나, 사고를 끄는 옵션을 쓰세요.")
-        raise SystemExit(1)
     try:
-        obj = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", out.strip()))
-    except Exception:
-        print("JSON 파싱 실패. 원문 출력:\n", out[:800])
+        res = generate(report, base, model, api_key, mt, a.limit)
+    except Exception as e:
+        print("생성 실패:", e)
         raise SystemExit(1)
-
-    issues = validate(obj, ev)
+    obj, issues = res["output"], res["issues"]
     result = {"provider": a.provider, "model": model, "output": obj,
-              "issues": issues, "evidence_used": len(ev)}
+              "issues": issues, "evidence_used": res["evidence_used"]}
 
     for sec in obj.get("sections", []):
         print(f"\n## {sec.get('topic','')}")
