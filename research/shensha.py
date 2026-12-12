@@ -11,12 +11,25 @@ import sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 # 원국은 data/saju.json(비공개)에서 읽는다. 없으면 예시로 대체.
+import argparse
+
 SAJU = os.path.join(os.path.dirname(__file__), "..", "data", "saju.json")
-PILLARS = {"년": ("庚", "辰"), "월": ("戊", "子"), "일": ("戊", "辰"), "시": ("丁", "巳")}
-if os.path.exists(SAJU):
+# 예시값(특정 원국 아님). --year/--month/--day/--hour 로 덮어쓴다.
+PILLARS = {"년": ("甲", "子"), "월": ("丙", "寅"), "일": ("丁", "卯"), "시": ("庚", "午")}
+
+_p = argparse.ArgumentParser(description="사주 신살 계산")
+_p.add_argument("--year", default=""); _p.add_argument("--month", default="")
+_p.add_argument("--day", default=""); _p.add_argument("--hour", default="")
+_args, _ = _p.parse_known_args()
+_given = {"년": _args.year, "월": _args.month, "일": _args.day, "시": _args.hour}
+if all(len(v) == 2 for v in _given.values()):
+    for k, v in _given.items():
+        PILLARS[k] = (v[0], v[1])
+elif os.path.exists(SAJU):
     d = json.load(open(SAJU, encoding="utf-8"))["pillars"]
     for k, key in (("년", "year"), ("월", "month"), ("일", "day"), ("시", "hour")):
         PILLARS[k] = (d[key]["stem"], d[key]["branch"])
+
 DAY_MASTER = PILLARS["일"][0]
 BRANCHES = [b for _, b in PILLARS.values()]
 
