@@ -111,6 +111,11 @@ MUST_NOT = {
     "B5_土旺無木": ["纳音", "空亡"],
 }
 
+# 주제 핵심어가 우연히 들어간 무관 문장을 거르는 제외어
+EXCLUDE = {
+    "A11_형충합": ["倒冲", "飞天禄马", "井栏叉"],
+}
+
 TERMS = ["戊土","丙火","丁火","庚金","甲木","乙木","壬水","癸水","子水","正财","偏财",
          "食神","伤官","正印","偏印","正官","七杀","比肩","劫财","用神","格局","月令",
          "大运","流年","身强","身弱","调候","泄气","通关","三合","半合","相冲","相害",
@@ -198,6 +203,9 @@ if __name__ == "__main__":
                 expected = []
                 for sent in re.split(r"(?<=[。！？；])", txt):
                     sent = sent.strip()
+                    ex = EXCLUDE.get(topic, [])
+                    if any(x in sent for x in ex):
+                        continue
                     if len(sent) >= 10 and any(k in sent for k in strict):
                         expected.append({"quote": sent,
                                          "topic_tag": topic.split("_", 1)[-1],
